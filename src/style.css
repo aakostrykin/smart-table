@@ -327,6 +327,15 @@ button.icon:hover,
     gap: var(--size-gap-sm);
 }
 
+/* Error message */
+.table-error {
+    padding: var(--size-cell-padding);
+    border-bottom: 1px solid var(--color-border);
+    background-color: var(--color-badge-red);
+    color: var(--color-text-dark);
+    font-size: var(--font-size);
+}
+
 /* Table content */
 .table-content {
     font-size: var(--font-size);

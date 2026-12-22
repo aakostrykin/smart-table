@@ -1,18 +1,37 @@
-import {sortCollection, sortMap} from "../lib/sort.js";
+import {sortMap} from "../lib/sort.js";
 
 export function initSorting(columns) {
-    return (data, state, action) => {
+    /**
+     * Добавить параметр сортировки в query
+     * @param {Object} query
+     * @param {Object} state
+     * @param {HTMLButtonElement?} action
+     * @returns {Object} новый query
+     */
+    return (query, state, action) => {
         let field = null;
         let order = null;
 
         if (action && action.name === 'sort') {
-            // @todo: #3.1 — запомнить выбранный режим сортировки
+            field = action.dataset.field;
+            order = sortMap[action.dataset.value];
+            action.dataset.value = order;
 
-            // @todo: #3.2 — сбросить сортировки остальных колонок
+            // Сбросить сортировки остальных колонок
+            columns.filter(column => column !== action).forEach(column => {
+                column.dataset.value = 'none';
+            });
         } else {
-            // @todo: #3.3 — получить выбранный режим сортировки
+            const active = columns.find(column => column.dataset.value !== 'none');
+            if (active) {
+                field = active.dataset.field;
+                order = active.dataset.value;
+            }
         }
 
-        return sortCollection(data, field, order);
-    }
+        if (field && order !== 'none') {
+            return Object.assign({}, query, {sort: `${field}:${order}`});
+        }
+        return query;
+    };
 }

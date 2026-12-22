@@ -11,15 +11,41 @@ export function initTable(settings, onAction) {
     const {tableTemplate, rowTemplate, before, after} = settings;
     const root = cloneTemplate(tableTemplate);
 
-    // @todo: #1.2 —  вывести дополнительные шаблоны до и после таблицы
+    // Вспомогательные шаблоны до и после таблицы
+    const parts = [...before, ...after].map(name => ({name, ...cloneTemplate(name)}));
+    const beforeParts = parts.slice(0, before.length);
+    const afterParts = parts.slice(before.length);
 
-    // @todo: #1.3 —  обработать события и вызвать onAction()
+    // Обработка событий: любые изменения и нажатия в форме таблицы
+    root.container.addEventListener('input', () => onAction());
+    root.container.addEventListener('change', () => onAction());
+    root.container.addEventListener('submit', event => {
+        event.preventDefault();
+        onAction(event.submitter);
+    });
+    root.container.addEventListener('reset', event => {
+        // Даём браузеру очистить поля до обработки события
+        requestAnimationFrame(() => onAction(event.target));
+    });
 
-    const render = (data) => {
-        // @todo: #1.1 — преобразовать данные в массив строк на основе шаблона rowTemplate
-        const nextRows = [];
+    const render = data => {
+        const nextRows = data.map(item => {
+            const row = cloneTemplate(rowTemplate);
+            Object.entries(row.elements).forEach(([name, el]) => {
+                el.textContent = item[name] ?? '';
+            });
+            return row.container;
+        });
         root.elements.rows.replaceChildren(...nextRows);
     }
 
-    return {...root, render};
+    root.container.prepend(...beforeParts.map(part => part.container));
+    root.container.append(...afterParts.map(part => part.container));
+
+    const result = {...root, render};
+    parts.forEach(({name, elements}) => {
+        result[name] = {elements};
+    });
+
+    return result;
 }
